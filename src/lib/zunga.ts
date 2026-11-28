@@ -27,7 +27,11 @@ export interface Profil {
   id: string;
   nom: string;
   telephone: string | null;
+  langue: Langue;
 }
+
+export type Langue = 'fr' | 'sw' | 'ln';
+export const LANGUES: Record<Langue, string> = { fr: 'Français', sw: 'Kiswahili', ln: 'Lingala' };
 
 export interface TourEtat {
   id: string;

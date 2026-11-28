@@ -11,6 +11,12 @@ const AUTH = `
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema auth, public to anon, authenticated;
+  -- Imitation de pg_net : les envois sont notés au lieu de partir.
+  create schema net;
+  create table net.envois (id serial primary key, url text, body jsonb, headers jsonb);
+  create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}',
+    headers jsonb default '{}', timeout_milliseconds int default 5000) returns bigint
+  language sql as $$ insert into net.envois (url, body, headers) values (url, body, headers) returning id $$;
   grant execute on function auth.uid() to anon, authenticated;
 `;
 
@@ -51,5 +57,20 @@ export async function nouvelleBase() {
     await db.query(`update public.tours set echeance = echeance - $1::int`, [jours]);
   }
 
-  return { db, utilisateur, en, decaler };
+  /** Active l'envoi push (adresse factice) et inscrit un appareil pour chaque utilisateur donné. */
+  async function activerPush(...qui: string[]) {
+    await db.exec(`insert into private.reglages values ('push_url', 'https://exemple.test/push'), ('push_secret', 's3cret')`);
+    for (const u of qui)
+      await db.query(`insert into public.appareils_push (endpoint, utilisateur, p256dh, auth) values ($1, $2, 'k', 'a')`,
+        [`https://push.exemple.test/${u}`, u]);
+  }
+
+  /** Envois push demandés depuis le dernier appel (puis vide la liste). */
+  async function envois() {
+    const r = await db.query<{ body: { destinataires: string[]; titre: string; texte: string; lien: string } }>(
+      `delete from net.envois returning body`);
+    return r.rows.map((x) => x.body);
+  }
+
+  return { db, utilisateur, en, decaler, activerPush, envois };
 }

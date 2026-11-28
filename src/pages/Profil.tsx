@@ -1,10 +1,11 @@
-import { LogOut } from 'lucide-react';
+import { Bell, BellOff, LogOut } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Alerte, Chargement, Page, Pastille } from '../components/ui';
 import { useCharger } from '../lib/charger';
 import { useMoi, useSession } from '../lib/session';
 import { rpc, supabase } from '../lib/supabase';
-import { erreur, type Profil as P } from '../lib/zunga';
+import { activerPush, desactiverPush, etatPush, type EtatPush } from '../lib/push';
+import { erreur, LANGUES, type Langue, type Profil as P } from '../lib/zunga';
 
 export interface Fiabilite { confirmees: number; a_temps: number; en_retard: number }
 
@@ -64,6 +65,7 @@ export function Profil() {
             <h2>Ma fiabilité</h2>
             <Score f={data.fiabilite} />
           </section>
+          <Notifications moi={moi} langue={data.profil.langue} />
           <form className="carte formulaire" onSubmit={enregistrer}>
             <h2>Mes informations</h2>
             <label>Nom affiché<input required maxLength={60} value={nom} onChange={(e) => setNom(e.target.value)} /></label>
@@ -78,5 +80,63 @@ export function Profil() {
         </>
       )}
     </Page>
+  );
+}
+
+const EXPLICATION: Record<EtatPush, string> = {
+  actif: 'Activées sur cet appareil : rappels la veille et le jour du paiement, confirmations, ton tour.',
+  inactif: 'Reçois un rappel la veille et le jour du paiement, et sois prévenu quand on confirme ton argent.',
+  refuse: 'Bloquées par le navigateur. Autorise les notifications pour ce site dans ses réglages, puis reviens ici.',
+  indisponible: 'Ce navigateur ne gère pas les notifications. Sur iPhone, ajoute d’abord Zunga à l’écran d’accueil.',
+};
+
+function Notifications({ moi, langue: depart }: { moi: string; langue: Langue }) {
+  const [etat, setEtat] = useState<EtatPush | null>(null);
+  const [langue, setLangue] = useState<Langue>(depart);
+  const [occupe, setOccupe] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    void etatPush().then(setEtat);
+  }, []);
+
+  async function basculer() {
+    setOccupe(true);
+    setMessage('');
+    try {
+      if (etat === 'actif') {
+        await desactiverPush();
+        setEtat('inactif');
+      } else setEtat(await activerPush());
+    } catch (e) {
+      setMessage(erreur(e));
+    } finally {
+      setOccupe(false);
+    }
+  }
+
+  async function changerLangue(l: Langue) {
+    setLangue(l);
+    const { error } = await supabase.from('profils').update({ langue: l }).eq('id', moi);
+    setMessage(error ? erreur(error) : '');
+  }
+
+  return (
+    <section className="carte formulaire">
+      <h2>Notifications</h2>
+      {etat ? <p className="petit">{EXPLICATION[etat]}</p> : null}
+      {etat === 'actif' || etat === 'inactif' ? (
+        <button type="button" className={etat === 'actif' ? 'bouton' : 'bouton plein'} disabled={occupe} onClick={basculer}>
+          {etat === 'actif' ? <><BellOff size={18} /> Désactiver sur cet appareil</> : <><Bell size={18} /> Activer les notifications</>}
+        </button>
+      ) : null}
+      <label>
+        Langue des notifications
+        <select value={langue} onChange={(e) => void changerLangue(e.target.value as Langue)}>
+          {(Object.keys(LANGUES) as Langue[]).map((l) => <option key={l} value={l}>{LANGUES[l]}</option>)}
+        </select>
+      </label>
+      {message ? <p className="petit">{message}</p> : null}
+    </section>
   );
 }
