@@ -3,10 +3,9 @@ import { Alerte, Logo } from '../components/ui';
 import { supabase } from '../lib/supabase';
 import { erreur } from '../lib/zunga';
 
-/** Connexion sans mot de passe : un code (ou un lien) arrive par e-mail. */
+/** Connexion sans mot de passe : un lien arrive par e-mail. */
 export function Connexion() {
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
   const [envoye, setEnvoye] = useState(false);
   const [occupe, setOccupe] = useState(false);
   const [message, setMessage] = useState('');
@@ -22,15 +21,6 @@ export function Connexion() {
     setOccupe(false);
     if (error) setMessage(erreur(error));
     else setEnvoye(true);
-  }
-
-  async function verifier(e: FormEvent) {
-    e.preventDefault();
-    setOccupe(true);
-    setMessage('');
-    const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
-    setOccupe(false);
-    if (error) setMessage('Code incorrect ou expiré.');
   }
 
   return (
@@ -58,23 +48,16 @@ export function Connexion() {
               <input type="email" required autoComplete="email" value={email}
                 onChange={(e) => setEmail(e.target.value)} placeholder="nom@exemple.com" />
             </label>
-            <button className="bouton plein" disabled={occupe}>{occupe ? 'Envoi…' : 'Recevoir mon code'}</button>
-            <p className="petit">Pas de mot de passe à retenir : on t'envoie un code à chaque connexion.</p>
+            <button className="bouton plein" disabled={occupe}>{occupe ? 'Envoi…' : 'Recevoir mon lien'}</button>
+            <p className="petit">Pas de mot de passe à retenir : on t'envoie un lien à chaque connexion.</p>
           </form>
         ) : (
-          <form onSubmit={verifier}>
+          <div className="envoye">
             <h2>Regarde tes e-mails</h2>
-            <p className="petit">Un code a été envoyé à <b>{email}</b>. Tu peux aussi cliquer sur le lien du message.</p>
-            <label>
-              Code reçu
-              <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}" required
-                value={code} onChange={(e) => setCode(e.target.value)} className="code" placeholder="123456" />
-            </label>
-            <button className="bouton plein" disabled={occupe}>{occupe ? 'Vérification…' : 'Valider'}</button>
-            <button type="button" className="bouton lien" onClick={() => { setEnvoye(false); setCode(''); }}>
-              Changer d'adresse
-            </button>
-          </form>
+            <p>Un lien de connexion a été envoyé à <b>{email}</b>. Ouvre-le sur cet appareil : tu reviendras ici, connecté.</p>
+            <p className="petit">Rien reçu ? Regarde dans les spams, ou attends une minute avant de redemander.</p>
+            <button type="button" className="bouton" onClick={() => setEnvoye(false)}>Changer d'adresse</button>
+          </div>
         )}
         <Alerte>{message}</Alerte>
       </section>

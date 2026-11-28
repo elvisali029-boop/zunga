@@ -69,7 +69,7 @@ export const FREQUENCES: Record<Frequence, string> = {
 
 export function argent(montant: number, devise: Devise) {
   return devise === 'USD'
-    ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(montant)
+    ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(montant)
     : `${new Intl.NumberFormat('fr-FR').format(montant)} FC`;
 }
 

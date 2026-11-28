@@ -272,7 +272,7 @@ function TourDetail({ d, moi, responsable, agir, tour }: Props & { tour: TourEta
                 : peutConfirmer && u !== moi ? (
                   <span className="confirmer">
                     <button className="icone non" onClick={() => agir('traiter_cotisation', { p_cotisation: c.id, p_accepte: false })} aria-label={`Refuser le paiement de ${nom(u)}`}><X size={18} /></button>
-                    <button className="bouton petit-bouton plein" onClick={() => agir('traiter_cotisation', { p_cotisation: c.id, p_accepte: true })}>Reçu</button>
+                    <button className="bouton petit-bouton plein" onClick={() => agir('traiter_cotisation', { p_cotisation: c.id, p_accepte: true })}>Confirmer</button>
                   </span>
                 ) : <span className="etat encours">À confirmer</span>}
             </li>
