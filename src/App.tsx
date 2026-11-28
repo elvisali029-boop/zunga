@@ -6,12 +6,16 @@ import { Accueil } from './pages/Accueil';
 import { Connexion } from './pages/Connexion';
 import { Groupe } from './pages/Groupe';
 import { Invitation, Rejoindre } from './pages/Invitation';
+import { Conditions, Confidentialite } from './pages/Legal';
 import { Nouveau } from './pages/Nouveau';
 import { Profil } from './pages/Profil';
 
 function Routes_() {
   const { session, pret } = useSession();
   const lieu = useLocation();
+  // Pages publiques, lisibles sans compte (exigées par Google).
+  if (lieu.pathname === '/confidentialite') return <Confidentialite />;
+  if (lieu.pathname === '/conditions') return <Conditions />;
   if (!pret) return <Chargement />;
   // Non connecté : on montre la connexion, puis on revient sur la page demandée (ex. une invitation).
   if (!session) return <Connexion key={lieu.pathname} />;

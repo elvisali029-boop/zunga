@@ -290,3 +290,11 @@ input.code { font: 700 1.4rem var(--titre); letter-spacing: .18em; text-align: c
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .envoye { display: grid; gap: 12px; } .envoye p { margin: 0; }
+.bouton.google { width: 100%; background: #fff; color: #1f1f1f; border-color: #dadce0; }
+.bouton.google:hover { border-color: #1f1f1f; }
+.ou { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--doux); font-size: .85rem; }
+.ou::before, .ou::after { content: ''; flex: 1; height: 1px; background: var(--trait); }
+.legal { margin: 16px 0 0; text-align: center; }
+.texte-legal { max-width: 680px; margin: 0 auto; padding: 24px 16px 64px; }
+.texte-legal h2 { margin-top: 1.6em; }
+.texte-legal p, .texte-legal li { color: var(--encre); }
