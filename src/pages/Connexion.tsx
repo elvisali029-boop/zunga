@@ -80,7 +80,7 @@ export function Connexion() {
           </div>
         )}
         <Alerte>{message}</Alerte>
-        <p className="petit legal"><Link to="/confidentialite">Confidentialité</Link> · <Link to="/conditions">Conditions</Link> · Créé par <a href="https://elvisali029-boop.github.io/">Iro007</a></p>
+        <p className="petit legal"><Link to="/confidentialite">Confidentialité</Link> · <Link to="/conditions">Conditions</Link> · Créé par <a href="https://iro007dev.github.io/">Iro007</a></p>
       </section>
     </main>
   );
